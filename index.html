@@ -1,28 +1,71 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Python Programs</title>
+    <title>My Python Files</title>
 </head>
 <body>
-    <h2>My Python Programs</h2>
-    <ul id="files"></ul>
+    <h2>My Folder</h2>
+    <p id="path"></p>
+    <ul id="files">Loading...</ul>
 
     <script>
-    fetch("https://api.github.com/repos/dikshiraja24-alt/python-programs/contents/")
-    .then(response => response.json())
+    const username = "dikshiraja24-alt";
+    const repo = "DSA";
+
+    const params = new URLSearchParams(location.search);
+    const folder = params.get("path") || "";
+
+    document.getElementById("path").textContent =
+        "Folder: /" + folder;
+
+    const api = `https://api.github.com/repos/${dikshiraja24-alt}/${repo}/contents/${folder}`;
+
+    fetch(api)
+    .then(res => {
+        if (!res.ok) throw new Error("Unable to load files");
+        return res.json();
+    })
     .then(data => {
         const list = document.getElementById("files");
+        list.innerHTML = "";
+
+        if (folder) {
+            const li = document.createElement("li");
+            const back = document.createElement("a");
+            back.href = folder.includes("/")
+                ? "?path=" + encodeURIComponent(folder.substring(0, folder.lastIndexOf("/")))
+                : location.pathname;
+            back.textContent = "⬅ Back";
+            li.appendChild(back);
+            list.appendChild(li);
+        }
 
         data.forEach(file => {
             const li = document.createElement("li");
             const a = document.createElement("a");
 
-            a.href = file.html_url;
-            a.textContent = file.name;
+            a.textContent = file.type === "dir"
+                ? "📁 " + file.name
+                : "📄 " + file.name;
+
+            if (file.type === "dir") {
+                a.href = "?path=" + encodeURIComponent(file.path);
+            } else {
+                a.href = file.download_url;
+                a.download = file.name;
+            }
 
             li.appendChild(a);
             list.appendChild(li);
         });
+    })
+    .catch(error => {
+        document.getElementById("files").textContent =
+            error.message;
+    });
+    </script>
+</body>
+</html>
     });
     </script>
 </body>
