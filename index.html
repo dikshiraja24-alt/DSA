@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python Programs</title>
+</head>
+<body>
+    <h2>My Python Programs</h2>
+    <ul id="files"></ul>
+
+    <script>
+    fetch("https://api.github.com/repos/dikshiraja24-alt/python-programs/contents/")
+    .then(response => response.json())
+    .then(data => {
+        const list = document.getElementById("files");
+
+        data.forEach(file => {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+
+            a.href = file.html_url;
+            a.textContent = file.name;
+
+            li.appendChild(a);
+            list.appendChild(li);
+        });
+    });
+    </script>
+</body>
+</html>
